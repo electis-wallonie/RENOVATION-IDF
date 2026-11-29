@@ -8,7 +8,7 @@ Organisation : le dossier site-web contient l'accueil (index.html), la page de d
 
 ## À compléter
 
-- Formulaire de devis : créer une clé sur https://web3forms.com avec l'adresse renovationmontigny@gmail.com, puis la renseigner dans `WEB3FORMS_KEY` (site-web/js/conversion.js). Tant qu'elle est vide, le formulaire invite à appeler.
+- Formulaire de devis : clé Web3Forms en place (site-web/js/conversion.js).
 - Pixel Meta (facultatif) : renseigner `PIXEL_ID` dans site-web/js/conversion.js.
 - Avis Google : 3 avis affichés ; ajouter la note et le nombre d'avis si besoin.
 - SIRET et assurance décennale : à ajouter en pied de page et dans confidentialite.html une fois communiqués.
