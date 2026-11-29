@@ -29,7 +29,7 @@ I = dict(
 
 REVIEWS = [
   'Nous avons fait appel à l’entreprise Rénovation IDF pour le nettoyage de notre toiture et nous sommes très satisfaits. Excellent travail et rendu magnifique, notre toiture est comme neuve. Personne très agréable et professionnelle. Je recommande vivement.',
-  'Les travaux importants (réfection complète de toiture sur maison mitoyenne) réalisés par l’équipe de M. Nairat se sont bien déroulés, l’entreprise a été efficace et a bien travaillé.',
+  'Les travaux importants (réfection complète de toiture sur maison mitoyenne) réalisés par l’équipe de Rénovation IDF se sont bien déroulés, l’entreprise a été efficace et a bien travaillé.',
   'Entreprise très sérieuse, j’ai fait appel à leurs services pour rattraper le travail bâclé d’une autre société, ils ont été très réactifs, efficaces et extrêmement agréables. Prix abordable en plus. Pas d’hésitation, il faut foncer.',
 ]
 def rev(i):
