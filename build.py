@@ -33,7 +33,7 @@ REVIEWS = [
   'Entreprise très sérieuse, j’ai fait appel à leurs services pour rattraper le travail bâclé d’une autre société, ils ont été très réactifs, efficaces et extrêmement agréables. Prix abordable en plus. Pas d’hésitation, il faut foncer.',
 ]
 def rev(i):
-    return f'<blockquote class="rev"><p>« {REVIEWS[i]} »</p><cite>Avis Google</cite></blockquote>'
+    return f'<blockquote class="rev"><span class="stars" aria-label="5 étoiles sur 5">★★★★★</span><p>« {REVIEWS[i]} »</p><cite>Avis Google · 5/5</cite></blockquote>'
 
 SERVICES = [  # page, titre, image, résumé, option du formulaire
   ('couverture.html', 'Couverture et toiture', 'toiture-apres.jpg', 'Réparation, réfection complète, fenêtres de toit, démoussage et nettoyage.', 'Couverture / toiture'),
