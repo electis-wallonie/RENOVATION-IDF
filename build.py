@@ -27,6 +27,14 @@ I = dict(
   clock=svg('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
 )
 
+REVIEWS = [
+  'Nous avons fait appel à l’entreprise Rénovation IDF pour le nettoyage de notre toiture et nous sommes très satisfaits. Excellent travail et rendu magnifique, notre toiture est comme neuve. Personne très agréable et professionnelle. Je recommande vivement.',
+  'Les travaux importants (réfection complète de toiture sur maison mitoyenne) réalisés par l’équipe de M. Nairat se sont bien déroulés, l’entreprise a été efficace et a bien travaillé.',
+  'Entreprise très sérieuse, j’ai fait appel à leurs services pour rattraper le travail bâclé d’une autre société, ils ont été très réactifs, efficaces et extrêmement agréables. Prix abordable en plus. Pas d’hésitation, il faut foncer.',
+]
+def rev(i):
+    return f'<blockquote class="rev"><p>« {REVIEWS[i]} »</p><cite>Avis Google</cite></blockquote>'
+
 SERVICES = [  # page, titre, image, résumé, option du formulaire
   ('couverture.html', 'Couverture et toiture', 'toiture-apres.jpg', 'Réparation, réfection complète, fenêtres de toit, démoussage et nettoyage.', 'Couverture / toiture'),
   ('zinguerie.html', 'Zinguerie', 'noue-apres.jpg', 'Gouttières, descentes, noues, chéneaux, abergements et rives.', 'Zinguerie / gouttières'),
@@ -35,6 +43,10 @@ SERVICES = [  # page, titre, image, résumé, option du formulaire
 ]
 OPTIONS = [s[4] for s in SERVICES] + ['Démoussage / nettoyage de toiture', 'Autre']
 
+CITIES = [('Montigny-lès-Cormeilles','95370','montigny-les-cormeilles'),('Herblay-sur-Seine','95220','herblay'),('Franconville','95130','franconville'),
+          ('Cormeilles-en-Parisis','95240','cormeilles-en-parisis'),('Sannois','95110','sannois'),('Argenteuil','95100','argenteuil'),
+          ('Taverny','95150','taverny'),('Cergy','95000','cergy'),('Sartrouville','78500','sartrouville')]
+CITY_FILE = {v: f'couvreur-{slug}.html' for v, _, slug in CITIES}
 VILLES = ['Montigny-lès-Cormeilles', 'Herblay-sur-Seine', 'Cormeilles-en-Parisis', 'Franconville', 'Sannois', 'Pierrelaye',
           'Beauchamp', 'Taverny', 'Ermont', 'Eaubonne', 'Argenteuil', 'Saint-Leu-la-Forêt', 'Conflans-Sainte-Honorine',
           'Saint-Ouen-l’Aumône', 'Pontoise', 'Cergy', 'Sartrouville', 'Houilles', 'Bezons', 'Maisons-Laffitte']
@@ -65,11 +77,13 @@ def head(title, desc):
 <main>
 '''
 
+CITY_LINKS = ' · '.join(f'<a href="{f}">{v}</a>' for v, f in CITY_FILE.items())
 FOOT = f'''</main>
 <footer class="ftr"><div class="wrap">
 <div class="cond">{NAME}</div>
 <div>{ADDR}</div>
 <div><a href="tel:{TEL}">{TELF}</a> · <a href="tel:{FIXE}">{FIXEF}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></div>
+<div class="ftr-cities">Couvreur à : {CITY_LINKS}</div>
 <div><a href="confidentialite.html">Confidentialité</a><span> · </span><a href="#" data-cookie-settings>Gérer les cookies</a></div>
 </div></footer>
 <nav class="sticky" aria-label="Contact rapide">
@@ -91,7 +105,7 @@ def call_buttons(cls):
         return f'<div class="btn-row hide-mob"><a class="btn btn-white" href="tel:{TEL}">{I["phone"]}{TELF}</a><a class="btn btn-wa" href="{WA}">{I["cam"]}Envoyer une photo sur WhatsApp</a></div>'
     return f'<div class="btn-row hide-pc"><a class="btn btn-white" href="tel:{TEL}">{I["phone"]}Appeler</a><a class="btn btn-wa" href="{WA}">{I["cam"]}WhatsApp</a></div>'
 
-def lead_card(pfx, selected, title='Devis gratuit'):
+def lead_card(pfx, selected, title='Devis gratuit', cp='95370'):
     opts = ''.join(f'<option{" selected" if o == selected else ""}>{o}</option>' for o in OPTIONS)
     return f'''<div class="card" id="devis" data-lead-card>
 <form novalidate>
@@ -99,7 +113,7 @@ def lead_card(pfx, selected, title='Devis gratuit'):
 <div class="card-hd"><span class="cond">{title}</span><small>30 secondes</small></div>
 <div class="who"><img src="images/avatar.jpg" alt="" width="44" height="44"><div><b>Un artisan de l’équipe vous rappelle</b><br><span>Basés à {VILLE} · rayon de 30 km</span></div></div>
 <label class="f">Vos travaux<select name="travaux">{opts}</select></label>
-<div class="grid2"><label class="f">Prénom<input name="prenom" id="{pfx}-p" type="text" autocomplete="given-name" placeholder="Prénom" required></label><label class="f">Code postal<input name="code_postal" id="{pfx}-c" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{{5}}" maxlength="5" placeholder="95370" required></label></div>
+<div class="grid2"><label class="f">Prénom<input name="prenom" id="{pfx}-p" type="text" autocomplete="given-name" placeholder="Prénom" required></label><label class="f">Code postal<input name="code_postal" id="{pfx}-c" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{{5}}" maxlength="5" placeholder="{cp}" required></label></div>
 <label class="f">Téléphone<input name="telephone" id="{pfx}-t" type="tel" autocomplete="tel" pattern="[0-9 .+()-]{{10,}}" placeholder="06 12 34 56 78" required></label>
 <input class="sr" type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="err" role="alert" hidden></div>
@@ -130,21 +144,21 @@ def tiles():
 WHY = f'''<div class="why"><div><span class="ic">{I['shield']}</span><div><b>Devis gratuit et détaillé</b><small>Poste par poste, sans engagement</small></div></div><div><span class="ic">{I['house']}</span><div><b>Toit et façade</b><small>Un seul interlocuteur pour toute la maison</small></div></div><div><span class="ic">{I['pin']}</span><div><b>Basés à {VILLE}</b><small>Intervention dans un rayon de 30 km</small></div></div></div>'''
 
 def cta(title, text):
-    return f'''<section class="sec" style="padding-top:0"><div class="cta-box"><div style="display:flex;flex-direction:column;gap:8px"><h2>{title}</h2><p style="color:#F3E2D6;font-size:16px;line-height:1.5">{text}</p></div>
+    return f'''<section class="sec" style="padding-top:0"><div class="cta-box"><div style="display:flex;flex-direction:column;gap:8px"><h2>{title}</h2><p style="color:#DCE6F7;font-size:16px;line-height:1.5">{text}</p></div>
 <div class="btns" style="display:flex;flex-direction:column;gap:10px"><a class="btn btn-white btn-lg" href="#devis">Demander mon devis gratuit{I['arrow']}</a><a class="btn btn-blue btn-lg" href="tel:{TEL}">{I['phone']}{TELF}</a></div></div></section>
 '''
 
-def service_page(fname, title, desc, hero, h1a, h1b, lead, selected, chat_img, chat_msg, bas):
+def service_page(fname, title, desc, hero, h1a, h1b, lead, selected, chat_img, chat_msg, bas, review=2, badge='Rappel rapide', cp='95370'):
     html = head(title, desc)
     html += f'''
 <section class="hero"><img src="images/{hero}" alt="" fetchpriority="high" style="opacity:.5"><div class="wrap">
 <div class="hero-text">
-<span class="badge blue">{I['clock']}Rappel rapide</span>
+<span class="badge blue">{I['clock']}{badge}</span>
 <h1>{h1a}<br><span class="hl">{h1b}</span></h1>
 <p class="lead">{lead}</p>
 {call_buttons('hide-mob')}
 </div>
-{lead_card('a', selected)}
+{lead_card('a', selected, cp=cp)}
 {call_buttons('hide-pc')}
 </div></section>
 ''' + tiles() + f'''<section class="sec wa-sec"><div class="wrap split">
@@ -158,6 +172,7 @@ def service_page(fname, title, desc, hero, h1a, h1b, lead, selected, chat_img, c
 <div style="display:flex;flex-direction:column;gap:16px"><span class="eyebrow">Nos chantiers</span><h2>En images</h2>{"".join(bas)}</div>
 <div style="display:flex;flex-direction:column;gap:16px"><span class="eyebrow">Pourquoi nous</span>
 {WHY}
+{rev(review)}
 </div>
 </div></section>
 ''' + cta('Un devis gratuit, sans engagement', 'On vient voir sur place et vous recevez un devis clair, poste par poste.') + FOOT
@@ -171,7 +186,7 @@ def index():
                  ('nettoyage-toiture.jpg', 'Nettoyage de toiture'), ('ravalement-echafaudage.jpg', 'Ravalement sous échafaudage'),
                  ('maison-tuiles.jpg', 'Toiture en tuiles mécaniques'), ('pignon-blanc.jpg', 'Pignon et rives rénovés')]
     gal = ''.join(f'<figure><img src="images/{f}" alt="{c}" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in gal_items)
-    zone = ''.join(f'<span>{v}</span>' for v in VILLES)
+    zone = ''.join(f'<a href="{CITY_FILE[v]}">{v}</a>' if v in CITY_FILE else f'<span>{v}</span>' for v in [c[0] for c in CITIES] + [x for x in VILLES if x not in ('Montigny-lès-Cormeilles','Herblay-sur-Seine','Franconville','Cormeilles-en-Parisis','Sannois','Argenteuil','Taverny','Cergy','Sartrouville')])
     html = head(f'{NAME} – Couvreur à {VILLE} | Toiture, Zinguerie, Ravalement, Peinture',
                 f'{NAME}, à {VILLE} (95) : couverture, zinguerie, ravalement de façade et peinture dans un rayon de 30 km. Déplacement et devis gratuits.')
     html += f'''
@@ -200,7 +215,11 @@ def index():
 <div class="bas" style="display:flex;flex-direction:column;gap:20px">{BA_TOIT}{BA_RAV}{BA_NOUE}{BA_VELUX}</div>
 <div class="gal">{gal}</div>
 </div></section>
-<section class="sec"><div class="wrap">
+<section class="sec"><div class="wrap" style="display:flex;flex-direction:column;gap:20px">
+<div class="center" style="display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Avis clients</span><h2>Ils nous ont fait confiance</h2></div>
+<div class="reviews">{rev(0)}{rev(1)}{rev(2)}</div>
+</div></section>
+<section class="sec tint"><div class="wrap">
 <h2 class="center">Comment ça se passe</h2>
 <div class="steps">
 <div><span class="num">1</span><div><b>Vous décrivez votre besoin</b><small>30 secondes, sans engagement.</small></div></div>
@@ -260,7 +279,7 @@ def devis():
 </div></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap split">
 <div style="display:flex;flex-direction:column;gap:16px"><h2>Le résultat parle <em>pour nous</em></h2>{BA_TOIT}</div>
-<div style="display:flex;flex-direction:column;gap:16px;justify-content:flex-end">{BA_RAV}</div>
+<div style="display:flex;flex-direction:column;gap:16px">{BA_RAV}<div class="reviews">{rev(1)}{rev(2)}</div></div>
 </div></section>
 <section class="sec tint"><div class="wrap">
 <h2 class="center">Comment ça se passe</h2>
@@ -269,7 +288,7 @@ def devis():
 <div><span class="num">2</span><div><b>On vous rappelle rapidement</b><small>Pour comprendre le problème et caler la visite.</small></div></div>
 <div><span class="num">3</span><div><b>Visite et devis gratuits</b><small>Devis détaillé poste par poste.</small></div></div>
 </div></div></section>
-<section class="sec" ><div class="cta-box"><div style="display:flex;flex-direction:column;gap:8px"><h2>Un toit sain, une façade comme neuve</h2><p style="color:#F3E2D6;font-size:16px;line-height:1.5">Déplacement et devis gratuits, sans engagement.</p></div>
+<section class="sec" ><div class="cta-box"><div style="display:flex;flex-direction:column;gap:8px"><h2>Un toit sain, une façade comme neuve</h2><p style="color:#DCE6F7;font-size:16px;line-height:1.5">Déplacement et devis gratuits, sans engagement.</p></div>
 <div class="btns" style="display:flex;flex-direction:column;gap:10px"><a class="btn btn-white btn-lg" href="#devis">Demander mon devis gratuit{I['arrow']}</a><a class="btn btn-blue btn-lg" href="tel:{TEL}">{I['phone']}{TELF}</a></div></div></section>
 ''' + FOOT
     open(os.path.join(OUT, 'devis.html'), 'w').write(html)
@@ -281,7 +300,7 @@ service_page('couverture.html', f'Couvreur à {VILLE} : réparation et rénovati
     'toiture-apres.jpg', 'Toiture à refaire&#160;?', 'On s’en occupe.',
     f'Réparation de fuite, réfection complète, fenêtres de toit, démoussage et nettoyage : {NAME} intervient autour de {VILLE}.',
     'Couverture / toiture', 'toiture-tuiles-chantier.jpg', 'Bonjour, des tuiles ont bougé et j’ai une fuite au plafond, vous pouvez passer&#160;?',
-    [BA_TOIT, BA_VELUX])
+    [BA_TOIT, BA_VELUX], review=0)
 service_page('zinguerie.html', f'Gouttières et zinguerie à {VILLE} | {NAME}',
     f'Gouttières, descentes, noues, chéneaux et abergements autour de {VILLE}. Déplacement et devis gratuits.',
     'noue-apres.jpg', 'Gouttière ou noue qui fuit&#160;?', 'On la refait.',
@@ -301,3 +320,12 @@ service_page('peinture.html', f'Peinture intérieure et extérieure à {VILLE} |
     'Peinture', 'rive-bois.jpg', 'Bonjour, les boiseries du toit et le pignon sont à repeindre, vous pouvez passer&#160;?',
     [BA_PEINT])
 print('ok')
+
+for v, cp, slug in CITIES:
+    service_page(CITY_FILE[v], f'Couvreur à {v} ({cp}) : toiture, devis gratuit | {NAME}',
+        f'Couvreur à {v} : réparation de fuite, réfection de toiture, fenêtres de toit et démoussage. {NAME} vous rappelle rapidement. Déplacement et devis gratuits.',
+        'toiture-apres.jpg', f'Couvreur à {v}', 'Devis gratuit.',
+        f'Fuite, tuiles cassées, toiture à refaire, fenêtre de toit ou démoussage : {NAME} intervient à {v} et vous rappelle pour caler la visite.',
+        'Couverture / toiture', 'toiture-tuiles-chantier.jpg', f'Bonjour, j’habite à {v}, j’ai une fuite au plafond depuis la pluie, vous pouvez passer&#160;?',
+        [BA_TOIT, BA_VELUX], review=1, badge=f'{v} · {cp}', cp=cp)
+print('villes ok')
